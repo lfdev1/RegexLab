@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RegexLab — lfdev</title>
+  <style>
+    :root {
+      --bg-main: #070911;
+      --panel-bg: #101524;
+      --card-bg: #182036;
+      --border: rgba(255, 255, 255, 0.12);
+      --cyan: #38bdf8;
+      --cyan-hover: #0284c7;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --gold: #fbbf24;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #15213b, var(--bg-main) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(16, 21, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--cyan);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .dev-tag {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    select, input, textarea {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .container {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Barra de Expressão Regular */
+    .regex-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #080c16;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 8px 14px;
+    }
+
+    .slash {
+      font-family: 'Consolas', monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    #regex-pattern {
+      flex: 1;
+      min-width: 180px;
+      background: transparent;
+      border: none;
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      color: #fff;
+      padding: 6px;
+    }
+
+    .flags-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .flag-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      font-family: 'Consolas', monospace;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .flag-btn.active {
+      background: var(--cyan-hover);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .preset-chip {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    /* Grade Principal */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      font-family: 'Consolas', monospace;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .highlight-box {
+      background: #080c16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 210px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    mark {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+      border-bottom: 2px solid var(--cyan);
+      border-radius: 3px;
+      padding: 1px 2px;
+    }
+
+    .matches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .match-item {
+      background: var(--card-bg);
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.84rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>🔎 RegexLab</h1>
+      <span class="dev-tag">lfdev</span>
+    </div>
+
+    <select id="lang-select" aria-label="Idioma">
+      <option value="pt-BR">🇧🇷 PT-BR</option>
+      <option value="pt-PT">🇵🇹 PT-PT</option>
+      <option value="en-US">🇺🇸 EN-US</option>
+      <option value="en-GB">🇬🇧 EN-GB</option>
+      <option value="de">🇩🇪 DE</option>
+    </select>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="regex-bar">
+        <span class="slash">/</span>
+        <input type="text" id="regex-pattern" value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" spellcheck="false">
+        <span class="slash">/</span>
+        <div class="flags-group">
+          <button type="button" class="flag-btn active" data-flag="g" title="Global">g</button>
+          <button type="button" class="flag-btn" data-flag="i" title="Ignore Case">i</button>
+          <button type="button" class="flag-btn" data-flag="m" title="Multiline">m</button>
+        </div>
+      </div>
+
+      <div class="error-banner" id="error-banner"></div>
+
+      <div class="presets-row">
+        <span id="lbl-presets" style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Padrões:</span>
+        <button type="button" class="preset-chip" data-preset="email">📧 E-mail</button>
+        <button type="button" class="preset-chip" data-preset="url">🌐 URL / Link</button>
+        <button type="button" class="preset-chip" data-preset="date">📅 Data (DD/MM/AAAA)</button>
+        <button type="button" class="preset-chip" data-preset="hex">🎨 Cor HEX</button>
+        <button type="button" class="preset-chip" data-preset="digits">🔢 Números</button>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <div class="card">
+        <h2 id="lbl-input-title" style="font-size:0.95rem; color:var(--cyan);">📄 Texto de Teste</h2>
+        <textarea id="test-text">Contato principal: suporte@lfdev.io
+Link do projeto: https://lfdev1.github.io/
+Data de lançamento: 05/12/2026
+Cores do tema: #38BDF8 e #8B5CF6</textarea>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 id="lbl-preview-title" style="font-size:0.95rem; color:var(--cyan);">✨ Correspondências Destacadas</h2>
+          <span id="match-count" style="font-size:0.82rem; color:var(--green); font-weight:700;">0 matches</span>
+        </div>
+        <div class="highlight-box" id="highlight-box"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="lbl-details-title" style="font-size:0.95rem; color:var(--cyan);">📋 Lista de Resultados Capturados</h2>
+      <div class="matches-list" id="matches-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>lfdev • Regular Expression Debugger &amp; Tester • 100% Local</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      'pt-BR': {
+        pageTitle: 'RegexLab — lfdev',
+        presets: 'Padrões:',
+        inputTitle: '📄 Texto de Teste',
+        previewTitle: '✨ Correspondências Destacadas',
+        detailsTitle: '📋 Lista de Resultados Capturados',
+        count: (n) => `${n} correspondência(s)`,
+        emptyMatches: 'Nenhuma correspondência encontrada.'
+      },
+      'pt-PT': {
+        pageTitle: 'RegexLab — lfdev',
+        presets: 'Padrões:',
+        inputTitle: '📄 Texto de Teste',
+        previewTitle: '✨ Correspondências Destacadas',
+        detailsTitle: '📋 Lista de Resultados Capturados',
+        count: (n) => `${n} correspondência(s)`,
+        emptyMatches: 'Nenhuma correspondência encontrada.'
+      },
+      'en-US': {
+        pageTitle: 'RegexLab — lfdev',
+        presets: 'Presets:',
+        inputTitle: '📄 Test String',
+        previewTitle: '✨ Highlighted Matches',
+        detailsTitle: '📋 Captured Matches List',
+        count: (n) => `${n} match(es)`,
+        emptyMatches: 'No matches found.'
+      },
+      'en-GB': {
+        pageTitle: 'RegexLab — lfdev',
+        presets: 'Presets:',
+        inputTitle: '📄 Test String',
+        previewTitle: '✨ Highlighted Matches',
+        detailsTitle: '📋 Captured Matches List',
+        count: (n) => `${n} match(es)`,
+        emptyMatches: 'No matches found.'
+      },
+      'de': {
+        pageTitle: 'RegexLab — lfdev',
+        presets: 'Vorlagen:',
+        inputTitle: '📄 Testtext',
+        previewTitle: '✨ Hervorgehobene Treffer',
+        detailsTitle: '📋 Gefundene Ergebnisse',
+        count: (n) => `${n} Treffer`,
+        emptyMatches: 'Keine Treffer gefunden.'
+      }
+    };
+
+    const PRESETS = {
+      email: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
+      url: 'https?:\\/\\/[^\\s]+',
+      date: '\\b\\d{2}\\/\\d{2}\\/\\d{4}\\b',
+      hex: '#[0-9a-fA-F]{6}\\b',
+      digits: '\\d+'
+    };
+
+    const patternInput = document.getElementById('regex-pattern');
+    const testText = document.getElementById('test-text');
+    const highlightBox = document.getElementById('highlight-box');
+    const matchesList = document.getElementById('matches-list');
+    const matchCount = document.getElementById('match-count');
+    const errorBanner = document.getElementById('error-banner');
+    const langSelect = document.getElementById('lang-select');
+
+    const activeFlags = new Set(['g']);
+
+    function t() {
+      return I18N[langSelect.value] || I18N['pt-BR'];
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function evaluateRegex() {
+      const lang = t();
+      const pattern = patternInput.value;
+      const text = testText.value;
+      const flags = Array.from(activeFlags).join('');
+
+      errorBanner.style.display = 'none';
+
+      if (!pattern) {
+        highlightBox.textContent = text;
+        matchCount.textContent = lang.count(0);
+        matchesList.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">${lang.emptyMatches}</div>`;
+        return;
+      }
+
+      let regex;
+      try {
+        regex = new RegExp(pattern, flags);
+      } catch (err) {
+        errorBanner.textContent = `⚠️ ${err.message}`;
+        errorBanner.style.display = 'block';
+        highlightBox.textContent = text;
+        matchCount.textContent = lang.count(0);
+        matchesList.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      if (flags.includes('g')) {
+        let m;
+        while ((m = regex.exec(text)) !== null) {
+          matches.push({ value: m[0], index: m.index, groups: m.slice(1) });
+          if (m[0] === '') regex.lastIndex++;
+        }
+      } else {
+        const m = regex.exec(text);
+        if (m) matches.push({ value: m[0], index: m.index, groups: m.slice(1) });
+      }
+
+      matchCount.textContent = lang.count(matches.length);
+
+      // Constrói texto com marcações <mark>
+      let cursor = 0;
+      let highlightedHtml = '';
+      for (const item of matches) {
+        highlightedHtml += escapeHtml(text.slice(cursor, item.index));
+        highlightedHtml += `<mark>${escapeHtml(item.value)}</mark>`;
+        cursor = item.index + item.value.length;
+      }
+      highlightedHtml += escapeHtml(text.slice(cursor));
+      highlightBox.innerHTML = highlightedHtml;
+
+      if (matches.length === 0) {
+        matchesList.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">${lang.emptyMatches}</div>`;
+      } else {
+        matchesList.innerHTML = matches
+          .slice(0, 50)
+          .map(
+            (m, i) => `
+            <div class="match-item">
+              <div>
+                <strong style="color:var(--cyan);">#${i + 1}:</strong>
+                <span>${escapeHtml(m.value)}</span>
+                ${m.groups.length ? `<small style="color:var(--gold); margin-left:8px;">Groups: [${m.groups.map(g => escapeHtml(g || '')).join(', ')}]</small>` : ''}
+              </div>
+              <small style="color:var(--text-muted);">index: ${m.index}</small>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function applyTranslations() {
+      const lang = t();
+      document.documentElement.lang = langSelect.value;
+      document.title = lang.pageTitle;
+      document.getElementById('lbl-presets').textContent = lang.presets;
+      document.getElementById('lbl-input-title').textContent = lang.inputTitle;
+      document.getElementById('lbl-preview-title').textContent = lang.previewTitle;
+      document.getElementById('lbl-details-title').textContent = lang.detailsTitle;
+      evaluateRegex();
+    }
+
+    document.querySelectorAll('.flag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.flag;
+        if (activeFlags.has(f)) {
+          activeFlags.delete(f);
+          btn.classList.remove('active');
+        } else {
+          activeFlags.add(f);
+          btn.classList.add('active');
+        }
+        evaluateRegex();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (PRESETS[key]) {
+          patternInput.value = PRESETS[key];
+          evaluateRegex();
+        }
+      });
+    });
+
+    patternInput.addEventListener('input', evaluateRegex);
+    testText.addEventListener('input', evaluateRegex);
+    langSelect.addEventListener('change', applyTranslations);
+
+    applyTranslations();
+  </script>
+</body>
+</html>
